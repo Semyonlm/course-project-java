@@ -9,6 +9,7 @@ public class PaperBook extends BaseProduct implements Sellable, Comparable<Paper
     public PaperBook(PaperBook other) {
         super(other.getTitle(), new Author(other.author.name), other.getPrice());
         this.stock = other.stock;
+
     }
 
     @Override
@@ -17,13 +18,13 @@ public class PaperBook extends BaseProduct implements Sellable, Comparable<Paper
     @Override
     public String describe() {
         return "Товар #" + getId() + ": \"" + getTitle() + "\" | Формат: " + getFormat() + " | Наличие: " + stock + " шт.";
+
     }
 
     @Override
     public BaseProduct cloneProduct() {
         return new PaperBook(this);
     }
-
     @Override
     public void sell(int quantity) {
         if (stock < quantity) {
@@ -41,3 +42,4 @@ public class PaperBook extends BaseProduct implements Sellable, Comparable<Paper
         return this.getTitle().compareTo(other.getTitle());
     }
 }
+

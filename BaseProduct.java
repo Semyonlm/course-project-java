@@ -11,6 +11,7 @@ public abstract class BaseProduct {
         this.author = author;
         this.price = price;
         System.out.println("BaseProduct конструктор: " + title);
+
     }
 
     public int getId() { return id; }
@@ -23,3 +24,4 @@ public abstract class BaseProduct {
     public abstract String describe();
     public abstract BaseProduct cloneProduct();
 }
+

@@ -1,9 +1,11 @@
+
 public final class EBook extends BaseProduct implements Sellable, Comparable<EBook> {
     private double fileSizeMb;
 
     public EBook(String title, Author author, double price, double size) {
         super(title, author, price);
         this.fileSizeMb = size;
+
     }
 
     @Override
@@ -32,3 +34,4 @@ public final class EBook extends BaseProduct implements Sellable, Comparable<EBo
         return this.getTitle().compareTo(other.getTitle());
     }
 }
+

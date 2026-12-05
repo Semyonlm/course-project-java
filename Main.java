@@ -1,9 +1,11 @@
 import java.util.ArrayList;
 import java.util.Collections;
+
 import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
+        lab-05
         System.out.println("ЛР 5: Полиморфизм и исключения");
         Author author = new Author("Дж. Роулинг");
 
@@ -55,3 +57,4 @@ public class Main {
         for (var b : books) System.out.println(" - " + b.getTitle());
     }
 }
+
