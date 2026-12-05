@@ -1,10 +1,11 @@
-public final class EBook extends BaseProduct {
+
+public final class EBook extends BaseProduct implements Sellable, Comparable<EBook> {
     private double fileSizeMb;
 
-    public EBook(String title, Author author, double size) {
-        super(title, author);
+    public EBook(String title, Author author, double price, double size) {
+        super(title, author, price);
         this.fileSizeMb = size;
-        System.out.println("EBook конструктор: " + getTitle());
+
     }
 
     @Override
@@ -17,6 +18,20 @@ public final class EBook extends BaseProduct {
 
     @Override
     public BaseProduct cloneProduct() {
-        return new EBook(this.getTitle(), this.author, this.fileSizeMb);
+        return new EBook(this.getTitle(), this.author, this.getPrice(), this.fileSizeMb);
+    }
+
+    @Override
+    public void sell(int quantity) {
+        System.out.println("Успешно продан электронный ключ к книге \"" + getTitle() + "\" (кол-во: " + quantity + ")");
+    }
+
+    @Override
+    public boolean isAvailable() { return true; }
+
+    @Override
+    public int compareTo(EBook other) {
+        return this.getTitle().compareTo(other.getTitle());
     }
 }
+

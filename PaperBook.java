@@ -1,16 +1,15 @@
-public class PaperBook extends BaseProduct {
+public class PaperBook extends BaseProduct implements Sellable, Comparable<PaperBook> {
     private int stock;
 
-    public PaperBook(String title, Author author, int stock) {
-        super(title, author);
+    public PaperBook(String title, Author author, double price, int stock) {
+        super(title, author, price);
         this.stock = stock;
-        System.out.println("PaperBook конструктор: " + getTitle());
     }
 
     public PaperBook(PaperBook other) {
-        super(other.getTitle(), new Author(other.author.name)); 
+        super(other.getTitle(), new Author(other.author.name), other.getPrice());
         this.stock = other.stock;
-        System.out.println("PaperBook конструктор копирования: " + getTitle());
+
     }
 
     @Override
@@ -18,11 +17,29 @@ public class PaperBook extends BaseProduct {
 
     @Override
     public String describe() {
-        return super.describe() + " | Наличие на складе: " + stock + " шт.";
+        return "Товар #" + getId() + ": \"" + getTitle() + "\" | Формат: " + getFormat() + " | Наличие: " + stock + " шт.";
+
     }
 
     @Override
     public BaseProduct cloneProduct() {
         return new PaperBook(this);
     }
+    @Override
+    public void sell(int quantity) {
+        if (stock < quantity) {
+            throw new OutOfStockException(getTitle());
+        }
+        stock -= quantity;
+        System.out.println("Успешно продано " + quantity + " шт. книги \"" + getTitle() + "\"");
+    }
+
+    @Override
+    public boolean isAvailable() { return stock > 0; }
+
+    @Override
+    public int compareTo(PaperBook other) {
+        return this.getTitle().compareTo(other.getTitle());
+    }
 }
+

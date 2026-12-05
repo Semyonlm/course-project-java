@@ -1,81 +1,60 @@
-import java.lang.ref.WeakReference;
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.Collections;
+
 import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
-        System.out.println("1. Ссылки и копии (особенности Java)");
-        Book firstBook = new Book("Мастер и Маргарита", "Булгаков", "Роман", 3);
-        Book secondBook = firstBook; 
-        
-        secondBook.setRating(5); 
-        System.out.println("Оригинальный объект изменился: " + firstBook);
-        System.out.println("Первая книга = вторая книга " + (firstBook == secondBook));
-
-        System.out.println("\n2. Агрегация, Композиция и try-with-resources");
-        Book witcher = new Book("Ведьмак", "Сапковский", "Фэнтези", 2);
-        Book dune = new Book("Дюна", "Герберт", "Фантастика", 1);
-        List<Book> candidates = Arrays.asList(witcher, dune);
-
-        try (PurchaseSession session = new PurchaseSession("Иван")) {
-            session.logAction("Начало оформления заказа");
-            
-            Reader reader = new Reader("Иван");
-            
-            reader.rateBook(witcher, 4);
-            reader.buyBook(witcher);
-            reader.requestRecommendations(candidates);
-            
-            session.logAction("Книга куплена, рекомендации сформированы");
-            reader.printStatus();
-            
-        }
-
-        System.out.println("\nВышли из блока try. Сессия закрыта, ресурсы освобождены");
-        System.out.println("Но книга осталась(агрегация): " + witcher.getTitle());
-
-        System.out.println("\n3. Сборщик мусора (Garbage Collector)");
-        WeakReference<Book> watcher = createTemporaryBook();
-        System.out.println("Временная книга жива до вызова GC? " + (watcher.get() != null));
-        
-        System.gc(); 
-        try { Thread.sleep(100); } catch (InterruptedException e) {} 
-        
-        System.out.println("Временная книга жива после GC? " + (watcher.get() != null));
-	
-        System.out.println("4.Наследование(ЛР 4)");
-
-        
+        lab-05
+        System.out.println("ЛР 5: Полиморфизм и исключения");
         Author author = new Author("Дж. Роулинг");
 
-        System.out.println("\nПолиморфизм");
-        BaseProduct item1 = new PaperBook("Гарри Поттер и философский камень", author, 5);
-        BaseProduct item2 = new EBook("Гарри Поттер (электронная)", author, 2.5);
+        System.out.println("\n1. Раннее и позднее связывание");
+        BaseProduct product = new PaperBook("Гарри Поттер", author, 1000.0, 2);
         
-        System.out.println(item1.describe());
-        System.out.println(item2.describe());
+        System.out.println("Раннее связывание (getKind): " + product.getKind());
+        System.out.println("Позднее связывание (describe): " + product.describe());
 
-        System.out.println("\nКопирование");
-        PaperBook original = new PaperBook("Мастер и Маргарита", new Author("Булгаков"), 3);
-        PaperBook copy = new PaperBook(original); 
-        
-        System.out.println("Original: " + original.describe());
-        System.out.println("Copy:     " + copy.describe());
-
-        System.out.println("\nКлонирование (Паттерн Prototype)");
-        BaseProduct cloned = item2.cloneProduct();
-        System.out.println("Клон: " + cloned.describe());
-
-        System.out.println("\nРабота со строками");
-        String title = "Мастер и Маргарита";
-        int pos = title.indexOf("Маргарита");
-        if (pos != -1) {
-            System.out.println("Найдено слово: " + title.substring(pos, pos + 9));
+        System.out.println("\n2. Проверка типа instanceof");
+        if (product instanceof Sellable) {
+            System.out.println("Объект реализует Sellable, его можно продать.");
         }
-    }
 
-    static WeakReference<Book> createTemporaryBook() {
-        Book temp = new Book("Списанная книга", "Неизвестен", "Жанр", 1);
-        return new WeakReference<>(temp);
+        System.out.println("\n3. Демонстрация исключений и finally");
+        Sellable item = (Sellable) product;
+        
+        try {
+            System.out.println("Пытаемся продать 1 шт...");
+            item.sell(1);
+            
+            System.out.println("Пытаемся продать еще 2 шт...");
+            item.sell(2);
+        } catch (OutOfStockException e) {
+            System.out.println("Ошибка магазина: " + e.getMessage());
+        } finally {
+            System.out.println("Журнал: попытка продажи завершена.");
+        }
+
+        System.out.println("\n4. Динамическое конфигурирование");
+        BaseProduct ebook = new EBook("Гарри Поттер (электронная)", author, 500.0, 2.5);
+        Sale sale = new Sale(ebook, new NoDiscount());
+        sale.printFinalPrice();
+
+        sale.setPolicy(new StudentDiscount());
+        sale.printFinalPrice();
+
+        System.out.println("\n5. Стандартный интерфейс Comparable");
+        List<PaperBook> books = new ArrayList<>();
+        books.add(new PaperBook("Ведьмак", author, 800.0, 5));
+        books.add(new PaperBook("Алхимик", author, 600.0, 3));
+        
+        System.out.println("До сортировки:");
+        for (var b : books) System.out.println(" - " + b.getTitle());
+        
+        Collections.sort(books);
+        
+        System.out.println("После сортировки (по алфавиту):");
+        for (var b : books) System.out.println(" - " + b.getTitle());
     }
 }
+
