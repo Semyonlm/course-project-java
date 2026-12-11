@@ -14,7 +14,7 @@ public class Catalog<T extends BaseProduct> {
         }
     }
 
-    public <U super T> void transferTo(Catalog<U> otherCatalog) {
+    public void transferTo(Catalog<? super T> otherCatalog) {
         for (T item : items) {
             otherCatalog.add(item);
         }

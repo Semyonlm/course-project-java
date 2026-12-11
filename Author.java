@@ -4,3 +4,4 @@ public class Author {
         this.name = name;
         System.out.println("  [Author создан: " + name + "]");
     }
+}
