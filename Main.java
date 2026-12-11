@@ -1,60 +1,59 @@
 import java.util.ArrayList;
-import java.util.Collections;
-
 import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
-        lab-05
-        System.out.println("ЛР 5: Полиморфизм и исключения");
+        System.out.println("ЛР 6: Статический полиморфизм");
         Author author = new Author("Дж. Роулинг");
 
-        System.out.println("\n1. Раннее и позднее связывание");
-        BaseProduct product = new PaperBook("Гарри Поттер", author, 1000.0, 2);
+        System.out.println("\n1. Работа с классом Price");
+        Price basePrice = new Price(1000, 50);
+        Price tax = new Price(200, 0);
         
-        System.out.println("Раннее связывание (getKind): " + product.getKind());
-        System.out.println("Позднее связывание (describe): " + product.describe());
-
-        System.out.println("\n2. Проверка типа instanceof");
-        if (product instanceof Sellable) {
-            System.out.println("Объект реализует Sellable, его можно продать.");
+        Price total = basePrice.plus(tax);
+        Price totalWithCopies = total.times(3);
+        
+        System.out.println("Базовая цена: " + basePrice);
+        System.out.println("Цена с налогом: " + total);
+        System.out.println("За 3 шт: " + totalWithCopies);
+        
+        if (basePrice.compareTo(tax) < 0) {
+            System.out.println("Базовая цена дешевле налога");
+        } else {
+            System.out.println("Налог дешевле базовой цены (compareTo работает!)");
         }
 
-        System.out.println("\n3. Демонстрация исключений и finally");
-        Sellable item = (Sellable) product;
+        System.out.println("\n2. Перегрузка методов");
+        BaseProduct p1 = new PaperBook("Гарри Поттер", author, 1000.0, 5);
+        BaseProduct p2 = new EBook("Ведьмак (электронный)", author, 500.0, 2.5);
         
-        try {
-            System.out.println("Пытаемся продать 1 шт...");
-            item.sell(1);
-            
-            System.out.println("Пытаемся продать еще 2 шт...");
-            item.sell(2);
-        } catch (OutOfStockException e) {
-            System.out.println("Ошибка магазина: " + e.getMessage());
-        } finally {
-            System.out.println("Журнал: попытка продажи завершена.");
-        }
+        List<BaseProduct> shop = new ArrayList<>();
+        shop.add(p1);
+        shop.add(p2);
 
-        System.out.println("\n4. Динамическое конфигурирование");
-        BaseProduct ebook = new EBook("Гарри Поттер (электронная)", author, 500.0, 2.5);
-        Sale sale = new Sale(ebook, new NoDiscount());
-        sale.printFinalPrice();
+        BaseProduct foundByTitle = Utils.find(shop, "Гарри Поттер");
+        BaseProduct foundById = Utils.find(shop, 2);       
+        
+        if (foundByTitle != null) System.out.println("Найдено по названию: " + foundByTitle.describe());
+        if (foundById != null) System.out.println("Найдено по ID: " + foundById.describe());
 
-        sale.setPolicy(new StudentDiscount());
-        sale.printFinalPrice();
+        System.out.println("\n3. Обобщенный метод");
+        System.out.println("Процент (Integer): " + Utils.calculatePercent(3, 12) + "%");
+        System.out.println("Процент (Double):  " + Utils.calculatePercent(1.5, 6.0) + "%");
 
-        System.out.println("\n5. Стандартный интерфейс Comparable");
-        List<PaperBook> books = new ArrayList<>();
-        books.add(new PaperBook("Ведьмак", author, 800.0, 5));
-        books.add(new PaperBook("Алхимик", author, 600.0, 3));
+        System.out.println("\n4. Обобщенный класс Catalog");
+        Catalog<PaperBook> paperBooks = new Catalog<>();
+        paperBooks.add((PaperBook) p1); 
         
-        System.out.println("До сортировки:");
-        for (var b : books) System.out.println(" - " + b.getTitle());
-        
-        Collections.sort(books);
-        
-        System.out.println("После сортировки (по алфавиту):");
-        for (var b : books) System.out.println(" - " + b.getTitle());
+        Catalog<BaseProduct> generalCatalog = new Catalog<>();
+        generalCatalog.add(p2);
+
+        System.out.println("Каталог бумажных книг до переноса:");
+        paperBooks.printAll();
+        paperBooks.transferTo(generalCatalog);
+
+        System.out.println("Общий каталог после переноса:");
+        generalCatalog.printAll();
     }
 }
 
