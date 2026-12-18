@@ -1,59 +1,65 @@
-import java.util.ArrayList;
-import java.util.List;
+import java.util.function.Function;
+import java.util.Map;
+import java.util.TreeMap;
 
 public class Main {
+    public static void applyDiscount(double basePrice, Function<Double, Double> discountRule) {
+        double finalPrice = discountRule.apply(basePrice);
+        System.out.printf("Базовая цена: %.2f руб. -> Итоговая: %.2f руб.%n", basePrice, finalPrice);
+    }
+
     public static void main(String[] args) {
-        System.out.println("ЛР 6: Статический полиморфизм");
+        System.out.println("ЛР 7: Коллекции, Stream API и Лямбды");
         Author author = new Author("Дж. Роулинг");
 
-        System.out.println("\n1. Работа с классом Price");
-        Price basePrice = new Price(1000, 50);
-        Price tax = new Price(200, 0);
+        System.out.println("\n1. Function и Лямбды");
+        double price = 1000.0;
         
-        Price total = basePrice.plus(tax);
-        Price totalWithCopies = total.times(3);
+        Function<Double, Double> noDiscount = p -> p;
+        Function<Double, Double> studentDiscount = p -> p * 0.85;
+        Function<Double, Double> promoCode = p -> Math.max(0.0, p - 100.0);
+
+        System.out.print("Без скидки: ");
+        applyDiscount(price, noDiscount);
+        System.out.print("Студенческая: ");
+        applyDiscount(price, studentDiscount);
+        System.out.print("Промокод: ");
+        applyDiscount(price, promoCode);
+
+        System.out.println("\n2. Работа с каталогом");
+        BaseProduct p1 = new PaperBook("Гарри Поттер", author, 1500.0, 5);
+        BaseProduct p2 = new EBook("Ведьмак", author, 500.0, 2.5);
+        BaseProduct p3 = new PaperBook("Хоббит", author, 800.0, 0);
+
+        Shop myShop = new Shop();
+        myShop.addProduct(p1);
+        myShop.addProduct(p2);
+        myShop.addProduct(p3);
+
+        myShop.printSortedByPrice();
+        myShop.printAvailableProducts();
+
+        System.out.println("Доступных товаров: " + myShop.countAvailableProducts());
         
-        System.out.println("Базовая цена: " + basePrice);
-        System.out.println("Цена с налогом: " + total);
-        System.out.println("За 3 шт: " + totalWithCopies);
-        
-        if (basePrice.compareTo(tax) < 0) {
-            System.out.println("Базовая цена дешевле налога");
-        } else {
-            System.out.println("Налог дешевле базовой цены (compareTo работает!)");
+        BaseProduct expensive = myShop.findMostExpensive();
+        if (expensive != null) {
+            System.out.println("Самый дорогой товар: " + expensive.getTitle());
         }
 
-        System.out.println("\n2. Перегрузка методов");
-        BaseProduct p1 = new PaperBook("Гарри Поттер", author, 1000.0, 5);
-        BaseProduct p2 = new EBook("Ведьмак (электронный)", author, 500.0, 2.5);
+        System.out.println("\n3. Sealed Interface (Способы оплаты)");
+        Payment pay1 = new Cash(new Price(1500, 0));
+        Payment pay2 = new Card(new Price(500, 0), "1234");
+        Payment pay3 = new BonusPoints(500);
+
+        myShop.processPayment(pay1);
+        myShop.processPayment(pay2);
+        myShop.processPayment(pay3);
+
+        System.out.println("\n4. Долги читателей");
+        Map<String, Price> debts = new TreeMap<>();
+        debts.put("Иванов", new Price(100, 0));
+        debts.merge("Петров", new Price(50, 50), Price::plus); 
         
-        List<BaseProduct> shop = new ArrayList<>();
-        shop.add(p1);
-        shop.add(p2);
-
-        BaseProduct foundByTitle = Utils.find(shop, "Гарри Поттер");
-        BaseProduct foundById = Utils.find(shop, 2);       
-        
-        if (foundByTitle != null) System.out.println("Найдено по названию: " + foundByTitle.describe());
-        if (foundById != null) System.out.println("Найдено по ID: " + foundById.describe());
-
-        System.out.println("\n3. Обобщенный метод");
-        System.out.println("Процент (Integer): " + Utils.calculatePercent(3, 12) + "%");
-        System.out.println("Процент (Double):  " + Utils.calculatePercent(1.5, 6.0) + "%");
-
-        System.out.println("\n4. Обобщенный класс Catalog");
-        Catalog<PaperBook> paperBooks = new Catalog<>();
-        paperBooks.add((PaperBook) p1); 
-        
-        Catalog<BaseProduct> generalCatalog = new Catalog<>();
-        generalCatalog.add(p2);
-
-        System.out.println("Каталог бумажных книг до переноса:");
-        paperBooks.printAll();
-        paperBooks.transferTo(generalCatalog);
-
-        System.out.println("Общий каталог после переноса:");
-        generalCatalog.printAll();
+        debts.forEach((name, debt) -> System.out.println("Долг " + name + ": " + debt));
     }
 }
-
