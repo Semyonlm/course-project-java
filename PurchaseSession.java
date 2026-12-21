@@ -3,15 +3,11 @@ public class PurchaseSession implements AutoCloseable {
 
     public PurchaseSession(String readerName) {
         this.readerName = readerName;
-        System.out.println("[+] Сессия покупки открыта для читателя: " + readerName);
-    }
-
-    public void logAction(String action) {
-        System.out.println("    [Чек] " + action);
+        System.out.println("[+] Сессия покупки открыта: " + readerName);
     }
 
     @Override
     public void close() {
-        System.out.println("[-] Сессия покупки закрыта. Ресурсы освобождены. (Читатель: " + readerName + ")");
+        System.out.println("[-] Сессия покупки закрыта: " + readerName);
     }
 }

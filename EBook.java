@@ -1,37 +1,47 @@
+public final class EBook extends BaseProduct implements Sellable {
+    private final double fileSizeMb;
 
-public final class EBook extends BaseProduct implements Sellable, Comparable<EBook> {
-    private double fileSizeMb;
+    public EBook(String title, Author author, Genre genre, Price price, double fileSizeMb) {
+        super(title, author, genre, price);
+        this.fileSizeMb = fileSizeMb;
+    }
 
-    public EBook(String title, Author author, double price, double size) {
-        super(title, author, price);
-        this.fileSizeMb = size;
-
+    public EBook(EBook other) {
+        super(other.getTitle(),
+              new Author(other.author.getName()),
+              new Genre(other.genre.getName()),
+              other.getPrice());
+        this.fileSizeMb = other.fileSizeMb;
     }
 
     @Override
-    public String getFormat() { return "Электронная"; }
+    public String getFormat() {
+        return "Электронная";
+    }
 
     @Override
     public String describe() {
-        return "Электронная книга \"" + getTitle() + "\" | Размер: " + fileSizeMb + " МБ";
+        return "Электронная книга \"" + getTitle() + "\""
+                + " | Автор: " + author.getName()
+                + " | Жанр: " + genre.getName()
+                + " | Размер: " + fileSizeMb + " МБ"
+                + " | Цена: " + getPrice();
     }
 
     @Override
     public BaseProduct cloneProduct() {
-        return new EBook(this.getTitle(), this.author, this.getPrice(), this.fileSizeMb);
+        return new EBook(this);
     }
 
     @Override
     public void sell(int quantity) {
-        System.out.println("Успешно продан электронный ключ к книге \"" + getTitle() + "\" (кол-во: " + quantity + ")");
+        if (!super.isAvailable()) {
+            throw new OutOfStockException(getTitle());
+        }
     }
 
     @Override
-    public boolean isAvailable() { return true; }
-
-    @Override
-    public int compareTo(EBook other) {
-        return this.getTitle().compareTo(other.getTitle());
+    public boolean isAvailable() {
+        return super.isAvailable();
     }
 }
-

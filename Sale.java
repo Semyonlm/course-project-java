@@ -1,5 +1,5 @@
 public class Sale {
-    private BaseProduct product;
+    private final BaseProduct product;
     private DiscountPolicy policy;
 
     public Sale(BaseProduct product, DiscountPolicy policy) {
@@ -7,10 +7,16 @@ public class Sale {
         this.policy = policy;
     }
 
-    public void setPolicy(DiscountPolicy policy) { this.policy = policy; }
+    public void setPolicy(DiscountPolicy policy) {
+        this.policy = policy;
+    }
+
+    public double finalPrice() {
+        return policy.apply(product.getPrice().asDouble());
+    }
 
     public void printFinalPrice() {
-        double finalPrice = policy.calculateDiscount(product.getPrice());
-        System.out.println("Товар: " + product.getTitle() + " | Итоговая цена: " + finalPrice + " руб.");
+        System.out.printf("Товар: %s | Итоговая цена: %.2f руб.%n",
+                product.getTitle(), finalPrice());
     }
 }

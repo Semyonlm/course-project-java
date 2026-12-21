@@ -1,6 +1,16 @@
 public class Author {
-    public String name;
+    private final String name;
+
     public Author(String name) {
         this.name = name;
-        System.out.println("  [Author создан: " + name + "]");
     }
+
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public String toString() {
+        return name;
+    }
+}

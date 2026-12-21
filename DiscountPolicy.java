@@ -1,13 +1,17 @@
+import java.util.function.DoubleUnaryOperator;
+
 public interface DiscountPolicy {
-    double calculateDiscount(double price);
-}
+    double apply(double basePrice);
 
-class NoDiscount implements DiscountPolicy {
-    @Override
-    public double calculateDiscount(double price) { return price; }
-}
+    static DiscountPolicy noDiscount() {
+        return basePrice -> basePrice;
+    }
 
-class StudentDiscount implements DiscountPolicy {
-    @Override
-    public double calculateDiscount(double price) { return price * 0.85; }
+    static DiscountPolicy studentDiscount() {
+        return basePrice -> basePrice * 0.85;
+    }
+
+    static DiscountPolicy promoDiscount(double amount) {
+        return basePrice -> Math.max(0.0, basePrice - amount);
+    }
 }
